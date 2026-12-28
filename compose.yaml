@@ -1,0 +1,27 @@
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: resolveit
+      MYSQL_USER: resolveit
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    healthcheck:
+      test: ["CMD","mysqladmin","ping","-h127.0.0.1"]
+      interval: 5s
+      retries: 40
+      timeout: 5s
+    volumes: ["resolve_data:/var/lib/mysql"]
+  desk:
+    build: .
+    ports: ["127.0.0.1:4220:4220"]
+    environment:
+      SERVER_ADDRESS: 0.0.0.0
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/resolveit?allowPublicKeyRetrieval=true&useSSL=false
+      SPRING_DATASOURCE_USERNAME: resolveit
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  resolve_data:
